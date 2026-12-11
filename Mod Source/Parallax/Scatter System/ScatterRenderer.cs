@@ -384,20 +384,8 @@ namespace Parallax
                 outputLOD2.SetCounterValue(0);
             }
         }
-        public void Render()
-        {
-            // Copy the count from the output buffer to the indirect args for instancing
-            ComputeBuffer.CopyCount(outputLOD0, indirectArgsLOD0, 4);
-            ComputeBuffer.CopyCount(outputLOD1, indirectArgsLOD1, 4);
-            ComputeBuffer.CopyCount(outputLOD2, indirectArgsLOD2, 4);
 
-            // Render instanced data
-            Camera cam = RuntimeOperations.MainCamera;
-            Graphics.DrawMeshInstancedIndirect(meshLOD0, 0, instancedMaterialLOD0, rendererBounds, indirectArgsLOD0, 0, null, UnityEngine.Rendering.ShadowCastingMode.On, true, 15, cam);
-            Graphics.DrawMeshInstancedIndirect(meshLOD1, 0, instancedMaterialLOD1, rendererBounds, indirectArgsLOD1, 0, null, UnityEngine.Rendering.ShadowCastingMode.On, true, 15, cam);
-            Graphics.DrawMeshInstancedIndirect(meshLOD2, 0, instancedMaterialLOD2, rendererBounds, indirectArgsLOD2, 0, null, UnityEngine.Rendering.ShadowCastingMode.On, true, 15, cam);
-        }
-        // Called on Update from ScatterManager.cs, if we're not in DX11
+        // Called on Update from ScatterManager.cs
         public void RenderInCameras(params Camera[] cameras)
         {
             // Copy the count from the output buffer to the indirect args for instancing
@@ -407,6 +395,9 @@ namespace Parallax
 
             foreach (Camera cam in cameras)
             {
+                if (cam == null || !cam.isActiveAndEnabled)
+                    continue;
+
                 // Render instanced data
                 Graphics.DrawMeshInstancedIndirect(meshLOD0, 0, instancedMaterialLOD0, rendererBounds, indirectArgsLOD0, 0, null, UnityEngine.Rendering.ShadowCastingMode.On, true, 15, cam);
                 Graphics.DrawMeshInstancedIndirect(meshLOD1, 0, instancedMaterialLOD1, rendererBounds, indirectArgsLOD1, 0, null, UnityEngine.Rendering.ShadowCastingMode.On, true, 15, cam);

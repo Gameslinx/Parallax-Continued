@@ -232,20 +232,9 @@ namespace Parallax
             }
 
             // Schedule drawing instanced data to screen
-
-            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Direct3D11)
+            foreach (ScatterRenderer renderer in activeScatterRenderers)
             {
-                foreach (ScatterRenderer renderer in activeScatterRenderers)
-                {
-                    renderer.Render();
-                }
-            }
-            else
-            {
-                foreach (ScatterRenderer renderer in activeScatterRenderers)
-                {
-                    renderer.RenderInCameras(FlightCamera.fetch.cameras);
-                }
+                renderer.RenderInCameras(FlightCamera.fetch.cameras);
             }
         }
         public ScatterRenderer GetSharedScatterRenderer(SharedScatter scatter)
