@@ -103,7 +103,7 @@ namespace Parallax
             // Quad has UVs but they're not the right ones - we want planet UVs so we fetch them from here
             uvs = PQSMod_Parallax.quadPlanetUVs[quad];
             
-            directionsFromCenter = GetDirectionsFromCenter(vertices, quad.sphereRoot.gameObject.transform.position);
+            directionsFromCenter = GetDirectionsFromCenter(vertices);
 
             // Create compute buffers
             sourceVertsBuffer = new ComputeBuffer(vertices.Length, sizeof(float) * 3, ComputeBufferType.Structured);
@@ -150,7 +150,7 @@ namespace Parallax
             CelestialBody body = FlightGlobals.GetBodyByName(quad.sphereRoot.name);
             planetOrigin = body.transform.position;
 
-            directionsFromCenter = GetDirectionsFromCenter(vertices, quad.sphereRoot.gameObject.transform.position);
+            directionsFromCenter = GetDirectionsFromCenter(vertices);
             sourceDirsFromCenterBuffer.SetData(directionsFromCenter);
         }
         void CalculateGridPlacement()
@@ -455,13 +455,14 @@ namespace Parallax
             //    cornerBiomes[i] = attribute.name;
             //}
         }
-        public Vector3[] GetDirectionsFromCenter(Vector3[] vertices, Vector3 planetCenter)
+        public Vector3[] GetDirectionsFromCenter(Vector3[] vertices)
         {
-            Vector3 localPlanetCenter = quad.gameObject.transform.InverseTransformPoint(planetCenter);
+            // Planet center in quad space, in double precision - in world space it is too far away to be precise as a float
+            Vector3d localPlanetCenter = -quad.positionPlanet;
             Vector3[] directions = new Vector3[vertices.Length];
             for (int i = 0; i < vertices.Length; i++)
             {
-                directions[i] = Vector3.Normalize(vertices[i] - localPlanetCenter);
+                directions[i] = ((Vector3d)vertices[i] - localPlanetCenter).normalized;
             }
 
             return directions;
